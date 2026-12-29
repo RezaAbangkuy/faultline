@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FaultLine — Autonomous Multi-Agent SRE Orchestrator</title>
+  <meta name="description" content="Fault-tolerant 4-agent incident triage, root-cause verification, chaos retry testing, and policy-gated remediation workbench." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark" id="brand-icon" aria-hidden="true"></span>
+        <span class="brand-name">Fault<strong>Line</strong></span>
+        <span class="brand-tag">4-Agent SRE Orchestrator</span>
+      </a>
+      <nav class="topnav" aria-label="Primary">
+        <a href="#workbench">Workbench</a>
+        <a href="#trace-panel">Trace</a>
+        <a href="#byok-panel">Live LLM</a>
+        <span id="mode-indicator" class="mode-pill">Deterministic + Chaos Ready</span>
+      </nav>
+    </div>
+  </header>
+
+  <section class="intro">
+    <div class="shell intro-grid">
+      <div>
+        <div class="eyebrow"><span class="dot-live"></span>PRODUCTION-GRADE MULTI-AGENT ORCHESTRATION · ZYRELYX 2026</div>
+        <h1>Autonomous incident triage with <span class="hl">deterministic guardrails.</span></h1>
+        <p class="lede">
+          A browser-native <strong>4-agent SRE pipeline</strong> that fans out telemetry queries in parallel,
+          recovers from <strong>injected tool faults &amp; malformed JSON</strong>, rejects false red herrings, and
+          enforces a strict <strong>Human Approval Gate</strong> before mutating production state.
+        </p>
+      </div>
+      <div class="kpi-strip" aria-label="System capabilities">
+        <div class="kpi"><div class="kpi-val">4</div><div class="kpi-lbl">Specialized DAG agents</div></div>
+        <div class="kpi"><div class="kpi-val">6</div><div class="kpi-lbl">Schema-checked tools</div></div>
+        <div class="kpi"><div class="kpi-val">100<span class="unit">%</span></div><div class="kpi-lbl">Policy-gated writes</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="control-deck" aria-label="Scenario and chaos controls">
+    <div class="shell deck-inner">
+      <div class="deck-top">
+        <div class="deck-label">
+          <span class="kicker">01 · SELECT INCIDENT OR PASTE REAL LOGS</span>
+          <strong>Choose a live production failure</strong>
+        </div>
+        <div class="deck-actions">
+          <button type="button" id="btn-run" class="btn-primary"></button>
+          <button type="button" id="btn-reset" class="btn-dark-ghost"></button>
+        </div>
+      </div>
+
+      <div id="scenario-list" class="scenario-grid"></div>
+
+      <div id="custom-log-drawer" class="custom-drawer" hidden>
+        <label for="custom-log-input">Paste raw production logs, HTTP errors, or stack traces (analyzed deterministically or via BYOK LLM):</label>
+        <textarea id="custom-log-input" rows="4" placeholder="2026-12-29T05:12:00Z ERROR payments-api TimeoutError: pool exhausted waiting for connection (502 Bad Gateway)"></textarea>
+      </div>
+
+      <div class="chaos-bar">
+        <span class="chaos-title" id="chaos-title"></span>
+        <label class="toggle-chip"><input type="checkbox" id="chaos-timeout" checked /><span>Inject 504 Tool Timeout</span></label>
+        <label class="toggle-chip"><input type="checkbox" id="chaos-429" /><span>Inject 429 Rate Limit</span></label>
+        <label class="toggle-chip"><input type="checkbox" id="chaos-json" checked /><span>Inject Malformed Agent JSON</span></label>
+        <span class="chaos-note">Tests automatic exponential retry + schema self-repair live.</span>
+      </div>
+    </div>
+  </section>
+
+  <main id="workbench" class="shell workbench">
+    <div class="wb-left">
+      <section class="panel" aria-labelledby="telemetry-heading">
+        <div class="panel-head">
+          <div>
+            <span class="panel-kicker">02 · LIVE CLUSTER TELEMETRY</span>
+            <h2 id="telemetry-heading">Active service health</h2>
+          </div>
+          <span id="incident-status-badge" class="status-pill sev1">SEV-1 ACTIVE</span>
+        </div>
+        <p id="alert-banner" class="alert-line"></p>
+        <div id="metrics-grid" class="metrics-grid"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="dag-heading">
+        <div class="panel-head">
+          <div>
+            <span class="panel-kicker">03 · MULTI-AGENT EXECUTION GRAPH</span>
+            <h2 id="dag-heading">4-Agent DAG Orchestrator</h2>
+          </div>
+          <div id="run-stats" class="mini-stats"></div>
+        </div>
+        <div id="agent-dag" class="dag-list"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="verdict-heading">
+        <div class="panel-head">
+          <div>
+            <span class="panel-kicker">04 · VERIFIED ROOT CAUSE &amp; POLICY GATE</span>
+            <h2 id="verdict-heading">Evidence &amp; human approval</h2>
+          </div>
+          <button type="button" id="btn-test-guard" class="btn-outline-sm">Test Unapproved Write Block</button>
+        </div>
+        <div id="policy-test-toast" class="policy-toast" hidden></div>
+        <div id="verdict-body" class="verdict-body"></div>
+      </section>
+    </div>
+
+    <aside id="trace-panel" class="wb-right">
+      <section class="panel trace-card" aria-labelledby="trace-heading">
+        <div class="panel-head">
+          <div>
+            <span class="panel-kicker">05 · STRUCTURED OBSERVABILITY</span>
+            <h2 id="trace-heading">Execution trace &amp; artifacts</h2>
+          </div>
+          <div class="export-row">
+            <button type="button" id="btn-export-md" class="btn-outline-sm" disabled></button>
+            <button type="button" id="btn-export-json" class="btn-outline-sm" disabled></button>
+          </div>
+        </div>
+
+        <div class="tab-bar" role="tablist">
+          <button type="button" class="tab active" data-tab="trace">Live Trace</button>
+          <button type="button" class="tab" data-tab="evidence">Tool Evidence (JSON)</button>
+          <button type="button" class="tab" data-tab="postmortem">Postmortem (.md)</button>
+        </div>
+
+        <div id="tab-trace" class="tab-pane active">
+          <ol id="trace-list" class="trace-list"></ol>
+        </div>
+        <div id="tab-evidence" class="tab-pane" hidden>
+          <pre id="evidence-json" class="code-box">Run the pipeline to inspect grounded tool payloads.</pre>
+        </div>
+        <div id="tab-postmortem" class="tab-pane" hidden>
+          <pre id="postmortem-preview" class="code-box">Run the pipeline to generate a verified postmortem.</pre>
+        </div>
+      </section>
+
+      <section id="byok-panel" class="panel" aria-labelledby="byok-heading">
+        <details class="byok-details">
+          <summary>
+            <span id="byok-summary-icon"></span>
+            <span id="byok-heading"><strong>Optional Live LLM Mode (BYOK)</strong> — Google Gemini, OpenRouter, OpenAI, or Ollama</span>
+          </summary>
+          <div class="byok-body">
+            <p class="byok-note">
+              By default FaultLine runs its <strong>deterministic SRE engine</strong> (zero key, instant verification).
+              Enable Live LLM below to let your own model run <code>RootCauseVerifier</code> with strict JSON schema guardrails &amp; automatic fallback.
+            </p>
+            <label class="check-row"><input type="checkbox" id="llm-enabled" /><span>Enable Live LLM reasoning for RootCauseVerifier</span></label>
+            <div class="byok-grid">
+              <label>Provider Preset
+                <select id="llm-preset">
+                  <option value="google">Google AI Studio (Gemini Flash-Lite)</option>
+                  <option value="openrouter">OpenRouter</option>
+                  <option value="openai">OpenAI</option>
+                  <option value="ollama">Local Ollama</option>
+                </select>
+              </label>
+              <label>Model ID
+                <input type="text" id="llm-model" value="models/gemini-flash-lite-latest" />
+              </label>
+              <label class="span-2">Provider Base URL
+                <input type="text" id="llm-url" value="https://generativelanguage.googleapis.com/v1beta/openai" />
+              </label>
+              <label class="span-2">API Key (kept in browser memory only — never logged or exported)
+                <input type="password" id="llm-key" autocomplete="off" placeholder="AIza... / sk-or-... / sk-..." />
+              </label>
+            </div>
+          </div>
+        </details>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <div><strong>FaultLine</strong> · Zero-dependency ES-module Multi-Agent SRE Orchestrator · Built for Zyrelyx Global AI Hackathon</div>
+      <div class="footer-meta">Deterministic fallback + BYOK LLM · Strict policy guardrails · Node unit tested</div>
+    </div>
+  </footer>
+</body>
+</html>
